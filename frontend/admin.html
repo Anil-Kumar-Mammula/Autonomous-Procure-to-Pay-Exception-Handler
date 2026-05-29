@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - P2P Exception Handler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: #764ba2;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .queue-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .queue-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9ff;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-auto-approved {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-on-hold {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-pending {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .status-processing {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-exception {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-escalated {
+            background: #e7d4f5;
+            color: #6f42c1;
+        }
+
+        .status-resolved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .severity-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .severity-low {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .severity-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .severity-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .severity-critical {
+            background: #dc3545;
+            color: white;
+        }
+
+        .upload-btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #764ba2;
+        }
+
+        .override-btn {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 5px;
+            display: inline-block;
+        }
+
+        .override-btn:hover {
+            background: #218838;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .view-btn {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+
+        .view-btn:hover {
+            background: #764ba2;
+        }
+
+        .download-btn {
+            background: #17a2b8;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+
+        .download-btn:hover {
+            background: #138496;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🔧 Admin Dashboard</h1>
+                <p>Manage all invoices and exceptions</p>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Vendor Portal</a>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Invoices</h3>
+                <div class="value" id="totalInvoices">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Review</h3>
+                <div class="value" id="pendingInvoices">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Exceptions</h3>
+                <div class="value" id="exceptionCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Auto-Approved</h3>
+                <div class="value" id="autoApprovedCount">0</div>
+            </div>
+        </div>
+
+        <div class="queue-section">
+            <h2>⚠️ Exception Queue</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Vendor</th>
+                            <th>Exception Type</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>SLA Deadline</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="queueTable">
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px;">
+                                Loading exception queue...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="queue-section">
+            <h2>📋 All Invoices</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Invoice #</th>
+                            <th>Vendor</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Exception</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allInvoicesTable">
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px;">
+                                Loading invoices...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+
+        // Load statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch(`${API_BASE}/statistics`);
+                const data = await response.json();
+                
+                document.getElementById('totalInvoices').textContent = data.total_invoices || 0;
+                document.getElementById('pendingInvoices').textContent = data.pending_review || 0;
+                document.getElementById('exceptionCount').textContent = data.exceptions || 0;
+                document.getElementById('autoApprovedCount').textContent = data.auto_approved || 0;
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // Load exception queue
+        async function loadExceptionQueue() {
+            try {
+                const response = await fetch(`${API_BASE}/exceptions/queue`);
+                const data = await response.json();
+                
+                const tbody = document.getElementById('queueTable');
+                
+                if (data.queue && data.queue.length > 0) {
+                    tbody.innerHTML = data.queue.map(item => {
+                        const canOverride = item.status === 'on_hold' || item.status === 'open';
+                        return `
+                            <tr>
+                                <td>${item.invoice_number}</td>
+                                <td>${item.vendor_name}</td>
+                                <td>${item.exception_type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</td>
+                                <td><span class="severity-badge severity-${item.severity}">${item.severity.toUpperCase()}</span></td>
+                                <td><span class="status-badge status-${item.status}">${item.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</span></td>
+                                <td>${item.assigned_to}</td>
+                                <td>${new Date(item.sla_deadline).toLocaleString()}</td>
+                                <td>
+                                    ${canOverride ? `<button class="override-btn" onclick="overrideApprove(${item.invoice_id}, '${item.invoice_number}')">Override</button>` : ''}
+                                    <button class="view-btn" onclick="viewInvoiceDetails(${item.invoice_id})">View</button>
+                                    <button class="delete-btn" onclick="deleteInvoice(${item.invoice_id}, '${item.invoice_number}')">Delete</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px;">No exceptions in queue</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading exception queue:', error);
+                document.getElementById('queueTable').innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px; color: red;">Error loading queue</td></tr>';
+            }
+        }
+
+        // Load all invoices
+        async function loadAllInvoices() {
+            try {
+                const response = await fetch(`${API_BASE}/invoices/all`);
+                const data = await response.json();
+                
+                const tbody = document.getElementById('allInvoicesTable');
+                
+                if (data.invoices && data.invoices.length > 0) {
+                    tbody.innerHTML = data.invoices.map(invoice => {
+                        const statusClass = invoice.status.replace('_', '-');
+                        const amount = invoice.total ? `₹${invoice.total.toLocaleString('en-IN', {minimumFractionDigits: 2})}` : 'N/A';
+                        const createdDate = invoice.created_at ? new Date(invoice.created_at).toLocaleString() : 'N/A';
+                        
+                        return `
+                            <tr>
+                                <td>${invoice.id}</td>
+                                <td>${invoice.invoice_number}</td>
+                                <td>${invoice.vendor_name}</td>
+                                <td>${amount}</td>
+                                <td><span class="status-badge status-${statusClass}">${invoice.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</span></td>
+                                <td>${invoice.exception_type ? invoice.exception_type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : '-'}</td>
+                                <td>${createdDate}</td>
+                                <td>
+                                    <button class="view-btn" onclick="viewInvoiceDetails(${invoice.id})">View</button>
+                                    <button class="delete-btn" onclick="deleteInvoice(${invoice.id}, '${invoice.invoice_number}')">Delete</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px;">No invoices found</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading invoices:', error);
+                document.getElementById('allInvoicesTable').innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px; color: red;">Error loading invoices</td></tr>';
+            }
+        }
+
+        // Override approve invoice
+        async function overrideApprove(invoiceId, invoiceNumber) {
+            if (!confirm(`Are you sure you want to override and approve invoice ${invoiceNumber}?\n\nThis will:\n- Change status to APPROVED\n- Send approval email to vendor\n- Update all related records`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/invoices/${invoiceId}/override-approve`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`✅ Invoice ${invoiceNumber} has been approved!\n\nApproval email sent to vendor.`);
+                    loadStatistics();
+                    loadExceptionQueue();
+                    loadAllInvoices();
+                } else {
+                    throw new Error(data.detail || 'Override approval failed');
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+
+        // View invoice details
+        function viewInvoiceDetails(invoiceId) {
+            window.location.href = `invoice_details.html?id=${invoiceId}`;
+        }
+
+        // Download invoice PDF
+        async function downloadInvoice(invoiceId, invoiceNumber) {
+            try {
+                // First get the invoice details to find the file path
+                const response = await fetch(`${API_BASE}/invoices/${invoiceId}/status`);
+                const data = await response.json();
+                
+                if (!data.file_path) {
+                    alert('❌ No PDF file found for this invoice');
+                    return;
+                }
+                
+                // Create a download link
+                const pdfUrl = `http://localhost:8000/${data.file_path}`;
+                const link = document.createElement('a');
+                link.href = pdfUrl;
+                link.download = `${invoiceNumber}.pdf`;
+                link.target = '_blank';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+            } catch (error) {
+                console.error('Error downloading invoice:', error);
+                alert(`❌ Error downloading invoice: ${error.message}`);
+            }
+        }
+
+        // Delete invoice
+        async function deleteInvoice(invoiceId, invoiceNumber) {
+            if (!confirm(`Are you sure you want to delete invoice ${invoiceNumber} (ID: ${invoiceId})?\n\nThis will permanently delete:\n- Invoice record\n- All audit logs\n- Exception queue entries\n- Supplier communications\n- Physical PDF file\n\nThis action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/invoices/${invoiceId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`✅ Invoice ${invoiceNumber} deleted successfully!`);
+                    loadStatistics();
+                    loadExceptionQueue();
+                    loadAllInvoices();
+                } else {
+                    throw new Error(data.detail || 'Delete failed');
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatistics();
+            loadExceptionQueue();
+            loadAllInvoices();
+
+            // Refresh every 30 seconds
+            setInterval(() => {
+                loadStatistics();
+                loadExceptionQueue();
+                loadAllInvoices();
+            }, 30000);
+        });
+    </script>
+</body>
+</html>

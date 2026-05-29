@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Details - P2P Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .back-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: #764ba2;
+        }
+
+        .invoice-info {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .invoice-info h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .info-item {
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 5px;
+        }
+
+        .info-item label {
+            font-weight: bold;
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .info-item value {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .timeline {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .timeline h2 {
+            color: #333;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 50px;
+            padding-bottom: 40px;
+            border-left: 3px solid #e0e0e0;
+        }
+
+        .timeline-item:last-child {
+            border-left: 3px solid transparent;
+            padding-bottom: 0;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: -15px;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .timeline-icon.success {
+            background: #4caf50;
+        }
+
+        .timeline-icon.error {
+            background: #f44336;
+        }
+
+        .timeline-icon.warning {
+            background: #ff9800;
+        }
+
+        .timeline-content {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .timeline-content.success {
+            border-left-color: #4caf50;
+        }
+
+        .timeline-content.error {
+            border-left-color: #f44336;
+        }
+
+        .timeline-content.warning {
+            border-left-color: #ff9800;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .agent-name {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .timestamp {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .action {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .reasoning {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .outcome-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .outcome-badge.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .outcome-badge.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .outcome-badge.pending {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .metadata {
+            margin-top: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status-approved {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .status-rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-on_hold {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Invoice Processing Details</h1>
+            <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading invoice details...</p>
+        </div>
+
+        <div id="content" style="display: none;">
+            <div class="invoice-info">
+                <h2>📄 Invoice Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Invoice Number</label>
+                        <value id="invoiceNumber">-</value>
+                    </div>
+                    <div class="info-item">
+                        <label>Vendor Name</label>
+                        <value id="vendorName">-</value>
+                    </div>
+                    <div class="info-item">
+                        <label>Invoice Date</label>
+                        <value id="invoiceDate">-</value>
+                    </div>
+                    <div class="info-item">
+                        <label>Total Amount</label>
+                        <value id="totalAmount">-</value>
+                    </div>
+                    <div class="info-item">
+                        <label>PO Number</label>
+                        <value id="poNumber">-</value>
+                    </div>
+                    <div class="info-item">
+                        <label>Status</label>
+                        <value id="status">-</value>
+                    </div>
+                    <div class="info-item">
+                        <label>Final Decision</label>
+                        <value id="finalDecision">-</value>
+                    </div>
+                    <div class="info-item">
+                        <label>Processing Steps</label>
+                        <value id="stepCount">-</value>
+                    </div>
+                </div>
+                <div class="info-grid" style="margin-top: 20px;">
+                    <div class="info-item" style="grid-column: 1 / -1;">
+                        <label>Resolution / Notes</label>
+                        <value id="resolution" style="display: block; margin-top: 10px; white-space: pre-wrap;">-</value>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-info">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="margin: 0;">🖼️ Invoice Document</h2>
+                    <button id="downloadBtn" onclick="downloadInvoice()" style="background: #17a2b8; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; display: none;">
+                        📥 Download PDF
+                    </button>
+                </div>
+                <div style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 5px; overflow: hidden;">
+                    <iframe id="pdfViewer" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <h2>🔄 Agent Activity Timeline</h2>
+                <div id="timeline"></div>
+            </div>
+        </div>
+
+        <div id="error" style="display: none;" class="error-message"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+
+        // Get invoice ID from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const invoiceId = urlParams.get('id');
+
+        if (!invoiceId) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error').textContent = 'No invoice ID provided. Please select an invoice from the dashboard.';
+        } else {
+            loadInvoiceDetails(invoiceId);
+        }
+
+        async function loadInvoiceDetails(invoiceId) {
+            try {
+                // Load invoice status
+                const statusResponse = await fetch(`${API_BASE}/invoices/${invoiceId}/status`);
+                const statusData = await statusResponse.json();
+
+                // Load audit trail
+                const auditResponse = await fetch(`${API_BASE}/invoices/${invoiceId}/audit`);
+                const auditData = await auditResponse.json();
+
+                if (auditData.error) {
+                    throw new Error(auditData.error);
+                }
+
+                // Display invoice details
+                document.getElementById('invoiceNumber').textContent = statusData.invoice_number || 'N/A';
+                document.getElementById('vendorName').textContent = statusData.vendor_name || 'N/A';
+                document.getElementById('invoiceDate').textContent = statusData.invoice_date ? new Date(statusData.invoice_date).toLocaleDateString() : 'N/A';
+                document.getElementById('totalAmount').textContent = statusData.total ? `₹${statusData.total.toLocaleString('en-IN', {minimumFractionDigits: 2})}` : 'N/A';
+                document.getElementById('poNumber').textContent = statusData.po_number || 'N/A';
+                
+                // Handle status with null check
+                const status = statusData.status || 'pending';
+                const statusDisplay = status.replace(/_/g, ' ').toUpperCase();
+                document.getElementById('status').innerHTML = `<span class="status-badge status-${status}">${statusDisplay}</span>`;
+                
+                document.getElementById('finalDecision').textContent = statusData.final_decision || 'Processing...';
+                document.getElementById('stepCount').textContent = auditData.count || 0;
+                document.getElementById('resolution').textContent = statusData.resolution || statusData.exception_reason || statusData.agent_decision || 'No notes available';
+
+                // Load PDF if file path exists
+                if (statusData.file_path) {
+                    const pdfViewer = document.getElementById('pdfViewer');
+                    const downloadBtn = document.getElementById('downloadBtn');
+                    
+                    // Construct the PDF URL - remove ./ prefix if present
+                    let filePath = statusData.file_path;
+                    if (filePath.startsWith('./')) {
+                        filePath = filePath.substring(2);
+                    }
+                    const pdfUrl = `http://localhost:8000/${filePath}`;
+                    pdfViewer.src = pdfUrl;
+                    
+                    // Show download button and store file info
+                    downloadBtn.style.display = 'block';
+                    downloadBtn.setAttribute('data-file-path', statusData.file_path);
+                    downloadBtn.setAttribute('data-invoice-number', statusData.invoice_number || 'invoice');
+                }
+
+                // Display timeline
+                displayTimeline(auditData.audit_trail);
+
+                // Show content
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading invoice details:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error').textContent = `Error: ${error.message}`;
+            }
+        }
+
+        function displayTimeline(auditTrail) {
+            const timeline = document.getElementById('timeline');
+            
+            if (!auditTrail || auditTrail.length === 0) {
+                timeline.innerHTML = '<p style="color: #666;">No activity recorded yet.</p>';
+                return;
+            }
+
+            timeline.innerHTML = auditTrail.map((entry, index) => {
+                const outcomeClass = getOutcomeClass(entry.outcome);
+                const icon = getAgentIcon(entry.agent_name);
+                
+                return `
+                    <div class="timeline-item">
+                        <div class="timeline-icon ${outcomeClass}">${icon}</div>
+                        <div class="timeline-content ${outcomeClass}">
+                            <div class="timeline-header">
+                                <span class="agent-name">${formatAgentName(entry.agent_name)}</span>
+                                <span class="timestamp">${formatTimestamp(entry.timestamp)}</span>
+                            </div>
+                            <div class="action">${formatAction(entry.action)}</div>
+                            <div class="reasoning">${entry.reasoning || 'No details provided'}</div>
+                            <span class="outcome-badge ${outcomeClass}">${entry.outcome}</span>
+                            ${entry.metadata ? `<div class="metadata">📊 ${JSON.stringify(entry.metadata, null, 2)}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getOutcomeClass(outcome) {
+            if (!outcome) return '';
+            const lower = outcome.toLowerCase();
+            if (lower.includes('success') || lower.includes('approved') || lower.includes('completed')) {
+                return 'success';
+            }
+            if (lower.includes('error') || lower.includes('failed') || lower.includes('rejected')) {
+                return 'error';
+            }
+            if (lower.includes('pending') || lower.includes('review') || lower.includes('hold')) {
+                return 'warning';
+            }
+            return '';
+        }
+
+        function getAgentIcon(agentName) {
+            const icons = {
+                'orchestrator': '🎯',
+                'parser_agent': '📄',
+                'erp_agent': '🔗',
+                'classifier_agent': '🎯',
+                'resolution_agent': '✅'
+            };
+            return icons[agentName] || '🤖';
+        }
+
+        function formatAgentName(name) {
+            return name.split('_').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+        }
+
+        function formatAction(action) {
+            return action.split('_').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+        }
+
+        function formatTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleString('en-IN', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // Download invoice PDF
+        function downloadInvoice() {
+            const downloadBtn = document.getElementById('downloadBtn');
+            let filePath = downloadBtn.getAttribute('data-file-path');
+            const invoiceNumber = downloadBtn.getAttribute('data-invoice-number');
+            
+            if (!filePath) {
+                alert('❌ No PDF file available for download');
+                return;
+            }
+            
+            // Remove ./ prefix if present
+            if (filePath.startsWith('./')) {
+                filePath = filePath.substring(2);
+            }
+            
+            // Create a download link
+            const pdfUrl = `http://localhost:8000/${filePath}`;
+            const link = document.createElement('a');
+            link.href = pdfUrl;
+            link.download = `${invoiceNumber}.pdf`;
+            link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

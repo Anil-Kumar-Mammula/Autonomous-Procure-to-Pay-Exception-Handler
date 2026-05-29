@@ -1,0 +1,433 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "ica": "https://ibm.com/consulting/advantage/",
+    "p2p": "https://example.com/p2p/",
+    "agent": "https://example.com/agent/"
+  },
+  "@type": "SoftwareApplication",
+  "@id": "urn:application:invoice-exception-handler",
+  "name": "P2P Invoice Exception Handler",
+  "alternateName": "Autonomous Procure-to-Pay Exception Handler",
+  "description": "An intelligent multi-agent system for automated invoice processing, exception handling, and resolution in procure-to-pay workflows",
+  "version": "1.0.0",
+  "applicationCategory": "BusinessApplication",
+  "applicationSubCategory": "FinancialManagement",
+  "operatingSystem": "Windows, Linux, macOS",
+  "programmingLanguage": {
+    "@type": "ComputerLanguage",
+    "name": "Python",
+    "version": "3.8+"
+  },
+  "softwareRequirements": [
+    "PostgreSQL 12+",
+    "FastAPI",
+    "SQLAlchemy",
+    "PyPDF2",
+    "Anthropic Claude API"
+  ],
+  "author": {
+    "@type": "Organization",
+    "name": "Development Team"
+  },
+  "dateCreated": "2026-05-27",
+  "dateModified": "2026-05-29",
+  "license": "Proprietary",
+  "featureList": [
+    "Automated invoice parsing from PDF",
+    "Vendor lookup and validation",
+    "Purchase Order matching",
+    "Three-way matching (PO-GRN-Invoice)",
+    "Price variance detection and auto-approval",
+    "Exception classification and severity scoring",
+    "Intelligent resolution with multi-agent orchestration",
+    "Email and Slack notifications",
+    "Audit trail and compliance tracking",
+    "Web-based dashboard for monitoring"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "p2p:architecture": {
+    "@type": "SoftwareArchitecture",
+    "pattern": "Multi-Agent System",
+    "components": [
+      {
+        "@type": "agent:Agent",
+        "@id": "agent:parser",
+        "name": "Document Parser Agent",
+        "description": "Extracts structured data from invoice PDFs using Claude AI",
+        "capability": [
+          "PDF text extraction",
+          "Invoice field identification",
+          "Data validation",
+          "Line item parsing"
+        ],
+        "input": "PDF document",
+        "output": "Structured invoice data (JSON)"
+      },
+      {
+        "@type": "agent:Agent",
+        "@id": "agent:erp-matcher",
+        "name": "ERP Matcher Agent",
+        "description": "Matches invoices with ERP data (vendors, POs, GRNs)",
+        "capability": [
+          "Vendor lookup by GSTIN/PAN",
+          "Purchase Order retrieval",
+          "Price variance calculation",
+          "Auto-approval based on policy",
+          "Three-way matching"
+        ],
+        "input": "Parsed invoice data",
+        "output": "Match result with approval status"
+      },
+      {
+        "@type": "agent:Agent",
+        "@id": "agent:classifier",
+        "name": "Exception Classifier Agent",
+        "description": "Classifies exceptions and determines severity",
+        "capability": [
+          "Exception type identification",
+          "Severity scoring",
+          "Policy compliance checking",
+          "Action recommendation"
+        ],
+        "input": "Match result and invoice data",
+        "output": "Classification with recommended action"
+      },
+      {
+        "@type": "agent:Agent",
+        "@id": "agent:resolution",
+        "name": "Resolution Agent",
+        "description": "Executes resolution actions for exceptions",
+        "capability": [
+          "Auto-approval processing",
+          "Supplier communication",
+          "Manager escalation",
+          "Invoice rejection",
+          "Email and Slack notifications"
+        ],
+        "input": "Classification result",
+        "output": "Resolution outcome"
+      },
+      {
+        "@type": "agent:Agent",
+        "@id": "agent:orchestrator",
+        "name": "P2P Orchestrator",
+        "description": "Coordinates workflow between all agents",
+        "capability": [
+          "Agent coordination",
+          "Workflow management",
+          "State management",
+          "Error handling"
+        ],
+        "input": "Invoice upload",
+        "output": "Final processing result"
+      }
+    ]
+  },
+  "p2p:mcpServers": [
+    {
+      "@type": "Service",
+      "@id": "mcp:audit",
+      "name": "Audit MCP Server",
+      "description": "Manages audit logging and compliance tracking",
+      "serviceType": "AuditService"
+    },
+    {
+      "@type": "Service",
+      "@id": "mcp:erp",
+      "name": "ERP MCP Server",
+      "description": "Interfaces with ERP system for vendor, PO, and GRN data",
+      "serviceType": "ERPIntegration"
+    },
+    {
+      "@type": "Service",
+      "@id": "mcp:policy",
+      "name": "Policy MCP Server",
+      "description": "Manages approval policies and tolerance rules",
+      "serviceType": "PolicyManagement"
+    },
+    {
+      "@type": "Service",
+      "@id": "mcp:email",
+      "name": "Email MCP Server",
+      "description": "Handles email communications with vendors",
+      "serviceType": "EmailService"
+    },
+    {
+      "@type": "Service",
+      "@id": "mcp:slack",
+      "name": "Slack MCP Server",
+      "description": "Posts escalation alerts to Slack channels",
+      "serviceType": "NotificationService"
+    }
+  ],
+  "p2p:database": {
+    "@type": "Database",
+    "name": "PostgreSQL",
+    "schema": {
+      "tables": [
+        {
+          "name": "invoices",
+          "description": "Stores invoice records and processing status",
+          "primaryKey": "id"
+        },
+        {
+          "name": "vendors",
+          "description": "Vendor master data with risk scores",
+          "primaryKey": "vendor_id"
+        },
+        {
+          "name": "purchase_orders",
+          "description": "Purchase order records",
+          "primaryKey": "po_id"
+        },
+        {
+          "name": "goods_receipt_notes",
+          "description": "Goods receipt note records",
+          "primaryKey": "grn_id"
+        },
+        {
+          "name": "exception_queue",
+          "description": "Queue of exceptions requiring resolution",
+          "primaryKey": "queue_id"
+        },
+        {
+          "name": "audit_log",
+          "description": "Complete audit trail of all actions",
+          "primaryKey": "log_id"
+        },
+        {
+          "name": "policy_rules",
+          "description": "Approval policies and tolerance rules",
+          "primaryKey": "rule_id"
+        },
+        {
+          "name": "supplier_communications",
+          "description": "Log of all vendor communications",
+          "primaryKey": "comm_id"
+        }
+      ]
+    }
+  },
+  "p2p:workflow": {
+    "@type": "WorkflowProcess",
+    "name": "Invoice Processing Workflow",
+    "steps": [
+      {
+        "@type": "WorkflowStep",
+        "position": 1,
+        "name": "Upload",
+        "description": "Invoice PDF uploaded via web interface",
+        "agent": "None"
+      },
+      {
+        "@type": "WorkflowStep",
+        "position": 2,
+        "name": "Parse",
+        "description": "Extract structured data from PDF",
+        "agent": "agent:parser"
+      },
+      {
+        "@type": "WorkflowStep",
+        "position": 3,
+        "name": "Match",
+        "description": "Match with ERP data and check for exceptions",
+        "agent": "agent:erp-matcher"
+      },
+      {
+        "@type": "WorkflowStep",
+        "position": 4,
+        "name": "Classify",
+        "description": "Classify exceptions and determine severity",
+        "agent": "agent:classifier",
+        "condition": "If exceptions found"
+      },
+      {
+        "@type": "WorkflowStep",
+        "position": 5,
+        "name": "Resolve",
+        "description": "Execute resolution action",
+        "agent": "agent:resolution"
+      },
+      {
+        "@type": "WorkflowStep",
+        "position": 6,
+        "name": "Finalize",
+        "description": "Update status and complete processing",
+        "agent": "agent:orchestrator"
+      }
+    ]
+  },
+  "p2p:approvalPolicy": {
+    "@type": "Policy",
+    "name": "Auto-Approval Policy",
+    "description": "Invoices are auto-approved if price is between 90% and 105% of PO price",
+    "rules": [
+      {
+        "@type": "Rule",
+        "name": "Price Variance Rule",
+        "condition": "invoice_price >= 0.90 * po_price AND invoice_price <= 1.05 * po_price",
+        "action": "auto_approve",
+        "maxAmount": {
+          "@type": "MonetaryAmount",
+          "value": 300000,
+          "currency": "INR"
+        }
+      },
+      {
+        "@type": "Rule",
+        "name": "Out of Range Rule",
+        "condition": "invoice_price < 0.90 * po_price OR invoice_price > 1.05 * po_price",
+        "action": "on_hold",
+        "escalation": "manager"
+      },
+      {
+        "@type": "Rule",
+        "name": "Amount Limit Rule",
+        "condition": "invoice_amount > 300000",
+        "action": "on_hold",
+        "escalation": "manager"
+      }
+    ]
+  },
+  "p2p:exceptionTypes": [
+    {
+      "@type": "ExceptionType",
+      "name": "price_variance",
+      "description": "Invoice price differs from PO price",
+      "severity": "medium to high",
+      "resolution": "Auto-approve if within tolerance, else escalate"
+    },
+    {
+      "@type": "ExceptionType",
+      "name": "quantity_mismatch",
+      "description": "Invoice quantity differs from PO/GRN",
+      "severity": "medium",
+      "resolution": "Contact supplier for clarification"
+    },
+    {
+      "@type": "ExceptionType",
+      "name": "vendor_not_found",
+      "description": "Vendor not registered in system",
+      "severity": "high",
+      "resolution": "Escalate to procurement team"
+    },
+    {
+      "@type": "ExceptionType",
+      "name": "po_not_found",
+      "description": "No matching purchase order found",
+      "severity": "high",
+      "resolution": "Escalate to procurement team"
+    },
+    {
+      "@type": "ExceptionType",
+      "name": "duplicate_invoice",
+      "description": "Invoice already processed",
+      "severity": "critical",
+      "resolution": "Reject and notify vendor"
+    }
+  ],
+  "p2p:api": {
+    "@type": "WebAPI",
+    "name": "Invoice Exception Handler API",
+    "url": "http://localhost:8000/api",
+    "documentation": "http://localhost:8000/docs",
+    "endpoints": [
+      {
+        "@type": "APIEndpoint",
+        "path": "/api/invoices/upload",
+        "method": "POST",
+        "description": "Upload invoice PDF for processing"
+      },
+      {
+        "@type": "APIEndpoint",
+        "path": "/api/invoices/all",
+        "method": "GET",
+        "description": "Get all invoices"
+      },
+      {
+        "@type": "APIEndpoint",
+        "path": "/api/invoices/{id}",
+        "method": "GET",
+        "description": "Get invoice by ID"
+      },
+      {
+        "@type": "APIEndpoint",
+        "path": "/api/invoices/{id}",
+        "method": "DELETE",
+        "description": "Delete invoice and related data"
+      },
+      {
+        "@type": "APIEndpoint",
+        "path": "/api/exceptions/queue",
+        "method": "GET",
+        "description": "Get exception queue"
+      },
+      {
+        "@type": "APIEndpoint",
+        "path": "/api/audit/{invoice_id}",
+        "method": "GET",
+        "description": "Get audit trail for invoice"
+      },
+      {
+        "@type": "APIEndpoint",
+        "path": "/api/statistics",
+        "method": "GET",
+        "description": "Get processing statistics"
+      }
+    ]
+  },
+  "p2p:integrationPoints": {
+    "ica": {
+      "@type": "ica:IntegrationPoint",
+      "name": "IBM Consulting Advantage Integration",
+      "description": "Integration point for ICA agent capabilities",
+      "status": "planned",
+      "capabilities": [
+        "Advanced AI-powered invoice analysis",
+        "Intelligent decision recommendations",
+        "Learning from historical resolutions",
+        "Complex exception handling"
+      ],
+      "integrationMethod": "To be determined",
+      "requiredData": [
+        "Invoice data",
+        "Exception details",
+        "Historical resolution data",
+        "Policy rules"
+      ],
+      "expectedOutput": [
+        "Analysis results",
+        "Recommendations",
+        "Risk assessments",
+        "Resolution suggestions"
+      ]
+    }
+  },
+  "potentialAction": [
+    {
+      "@type": "Action",
+      "name": "Upload Invoice",
+      "description": "Upload a new invoice for processing",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "http://localhost:8000/api/invoices/upload",
+        "httpMethod": "POST"
+      }
+    },
+    {
+      "@type": "Action",
+      "name": "View Dashboard",
+      "description": "Access the web dashboard",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "http://localhost:8000/",
+        "httpMethod": "GET"
+      }
+    }
+  ]
+}
